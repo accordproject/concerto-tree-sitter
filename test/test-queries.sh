@@ -234,6 +234,33 @@ assert_hl_capture "operator" "operator present"
 assert_hl_capture "punctuation.bracket" "punctuation.bracket present"
 
 # ---------------------------------------------------------------------------
+# Section 7: Verify capture names in the Neovim submission bundle
+# ---------------------------------------------------------------------------
+echo ""
+echo "Neovim submission captures (advanced.cto):"
+
+NVIM_QUERY_DIR=editor/nvim-treesitter/queries/concerto
+
+assert_nvim_captures() {
+  local query="$1"
+  shift
+  local output
+  local capture
+
+  output=$(tree-sitter query "$NVIM_QUERY_DIR/$query.scm" examples/advanced.cto 2>/dev/null)
+  for capture in "$@"; do
+    if [[ "$output" == *" $capture,"* ]]; then
+      pass "Neovim $query.scm emits @$capture"
+    else
+      fail "Neovim $query.scm is missing @$capture"
+    fi
+  done
+}
+
+assert_nvim_captures highlights module string.regexp
+assert_nvim_captures indents indent.begin indent.end
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 echo ""

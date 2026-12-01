@@ -443,7 +443,7 @@ The project has three layers of testing:
 - Uses tree-sitter's built-in Sublime Text–style assertion format
 - Run automatically as part of `tree-sitter test`
 
-**3. Query validation tests** (71 tests in `test/test-queries.sh`)
+**3. Query validation tests** (75 tests in `test/test-queries.sh`)
 - Verifies all 5 query files compile and execute against all 6 examples without errors
 - Asserts expected textobject captures (`@class.outer`, `@class.inner`, `@block.outer`, `@block.inner`, `@parameter.inner`, `@assignment.*`, `@comment.outer`) are present
 - Asserts expected fold captures are present
