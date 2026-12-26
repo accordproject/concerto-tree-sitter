@@ -1,0 +1,45 @@
+name: WebAssembly
+
+on:
+  pull_request:
+    paths:
+      - grammar.js
+      - src/**
+      - tree-sitter.json
+      - .github/workflows/wasm.yml
+  push:
+    branches: [main]
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: tree-sitter/setup-action/cli@v2
+        with:
+          tree-sitter-ref: v0.27.3
+      - run: tree-sitter build --wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tree-sitter-concerto
+          path: tree-sitter-concerto.wasm
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tree-sitter-concerto
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          files: tree-sitter-concerto.wasm
+          fail_on_unmatched_files: true
